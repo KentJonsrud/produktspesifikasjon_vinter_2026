@@ -44,6 +44,9 @@ jobs:
       matrix: ${{ fromJson(needs.discover.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Full historikk: «Opprettet dato» er datoen config-fila først ble committet.
+          fetch-depth: 0
       - name: Load produktspesifikasjon config
         id: config
         env:
@@ -154,12 +157,18 @@ jobs:
               scopes.append(current_scope)
 
           required_map = {
-              "metadataId": "metadata-id",
               "output_directory": "output-directory",
               "product_slug": "product-slug",
               "updated": "updated",
           }
+          # metadataId er valgfri: et datasett som ikke er registrert i kartkatalogen
+          # ennå beskrives midlertidig med dataset_title/-abstract/-organization, og
+          # kobles til Geonorge senere ved å sette metadataId.
           optional_map = {
+              "metadataId": "metadata-id",
+              "dataset_title": "dataset-title",
+              "dataset_abstract": "dataset-abstract",
+              "dataset_organization": "dataset-organization",
               "ogc_feature_api": "ogc-feature-api",
               "xmi_url": "xmi-model",
           }
@@ -173,6 +182,11 @@ jobs:
               raise SystemExit(
                   "Missing required keys in config.yml: "
                   + ", ".join(missing)
+              )
+          if not values.get("metadataId") and not values.get("dataset_title"):
+              raise SystemExit(
+                  "config.yml must have either metadataId (Geonorge UUID) or "
+                  "dataset_title (dataset not registered in kartkatalogen yet)"
               )
 
           feature_filter = []
@@ -205,9 +219,29 @@ jobs:
           if "ldproxy" in selected_outputs and ldproxy_provider == "geopackage":
               geopackage_output = "true"
 
-          # ShapeChange-leveranser: outputs `xsd`/`jsonschema` → ShapeChange-targets
-          # (`xsd`/`json`). Syntetiser namespace fra product_slug (ShapeChange krever
-          # target-namespace — ingen kilde bærer en).
+          # Leveranser per datakilde: en scope med egen `outputs` (komma-separert, tom =
+          # ingen) overstyrer produktets `outputs`; uten arver den produktets valg.
+          # Normaliseres til en liste som sendes videre i scopes-JSON-en.
+          for scope in scopes:
+              if "outputs" in scope:
+                  scope_outputs = [
+                      o.strip()
+                      for o in str(scope.get("outputs") or "").split(",")
+                      if o.strip()
+                  ]
+              else:
+                  scope_outputs = list(selected_outputs)
+              if (
+                  "ldproxy" in scope_outputs
+                  and ldproxy_provider == "geopackage"
+                  and "geopackage" not in scope_outputs
+              ):
+                  scope_outputs.append("geopackage")
+              scope["outputs"] = scope_outputs
+
+          # ShapeChange-leveranser: outputs `xsd`/`jsonschema`/`ldproxy` → ShapeChange-
+          # targets (`xsd`/`json`/`ldproxy`), per datakilde. Syntetiser namespace fra
+          # product_slug (ShapeChange krever target-namespace — ingen kilde bærer en).
           import re
           import unicodedata
 
@@ -216,15 +250,19 @@ jobs:
               ascii_text = norm.encode("ascii", "ignore").decode("ascii")
               return re.sub(r"[^a-z0-9]+", "-", ascii_text.lower()).strip("-")
 
-          sc_targets = []
-          if "xsd" in selected_outputs:
-              sc_targets.append("xsd")
-          if "jsonschema" in selected_outputs:
-              sc_targets.append("json")
-          if "ldproxy" in selected_outputs:
-              sc_targets.append("ldproxy")
-          shapechange_targets = ",".join(sc_targets)
-          run_shapechange = "true" if shapechange_targets and scopes else "false"
+          def _sc_targets(outputs):
+              targets = []
+              if "xsd" in outputs:
+                  targets.append("xsd")
+              if "jsonschema" in outputs:
+                  targets.append("json")
+              if "ldproxy" in outputs:
+                  targets.append("ldproxy")
+              return targets
+
+          run_shapechange = (
+              "true" if any(_sc_targets(s["outputs"]) for s in scopes) else "false"
+          )
 
           product_slug = values.get("product_slug", "")
           _pslug = _slug(product_slug)
@@ -246,6 +284,9 @@ jobs:
           if run_shapechange == "true":
               for _i, _scope in enumerate(scopes, start=1):
                   _sslug = _slug(_scope.get("name", "")) or f"scope_{_i}"
+                  _targets = _sc_targets(_scope["outputs"])
+                  if not _targets:
+                      continue
                   # Én datakilde med eksplisitt namespace i config → bruk den; ellers
                   # (og alltid ved flere kilder) syntetiser per scope så de blir unike.
                   if _single and _user_ns:
@@ -278,6 +319,7 @@ jobs:
                           "xsd_document": f"{_sslug}.xsd",
                           "json_document": f"{_sslug}.json",
                           "json_base_uri": _jbase,
+                          "targets": ",".join(_targets),
                       }
                   )
 
@@ -327,7 +369,6 @@ jobs:
               # prepare-action-en bruker). Skjema-katalogen henger på her.
               gh_out.write(f"product-slug-normalized={_pslug}\n")
               gh_out.write(f"run-shapechange={run_shapechange}\n")
-              gh_out.write(f"shapechange-targets={shapechange_targets}\n")
               gh_out.write(f"ldproxy-provider={ldproxy_provider}\n")
               # Per-scope deskriptorer som JSON (kompakt, én linje) — workflowen
               # looper over disse og kjører ShapeChange én gang per datakilde.
@@ -340,11 +381,35 @@ jobs:
                   gh_out.write("scopes=" + json.dumps(scopes) + "\n")
           PY
 
+      # Spesifikasjonens egne datoer under «Om spesifikasjonen» (ikke datasettets fra
+      # Geonorge):
+      # - Opprettet: første commit av config-fila (også gjennom omdøpinger).
+      # - Endret: siste commit som endret spesifikasjonens kilder — config-fila,
+      #   kapitteltekster/overstyringer i spesifikasjonsmappa og opplastede inputs.
+      #   Commits fra denne workflowen (github-actions[bot]) og merge-commits teller
+      #   ikke; de inneholder bare generert innhold. Faller tilbake på `updated`.
+      - name: Find specification dates
+        id: dates
+        env:
+          CONFIG_PATH: ${{ matrix.config_path }}
+          SPEC_DIR: ${{ steps.config.outputs.output-directory }}/${{ steps.config.outputs.product-slug-normalized }}
+          INPUTS_DIR: inputs/${{ steps.config.outputs.product-slug-normalized }}
+          UPDATED: ${{ steps.config.outputs.updated }}
+        run: |
+          created=$(git log --follow --diff-filter=A --format=%as -- "$CONFIG_PATH" | tail -n 1)
+          revised=$(git log --no-merges --format='%cs %cn' -- "$CONFIG_PATH" "$SPEC_DIR" "$INPUTS_DIR" \
+            | grep -v ' github-actions\[bot\]$' | head -n 1 | cut -d' ' -f1 || true)
+          echo "created=$created" >> "$GITHUB_OUTPUT"
+          echo "updated=${revised:-$UPDATED}" >> "$GITHUB_OUTPUT"
+
       - id: prepare
         uses: arkitektum/ps.editor.actions@main
         with:
           feature-type-filter: ${{ steps.config.outputs.feature-type-filter }}
           metadata-id: ${{ steps.config.outputs.metadata-id }}
+          dataset-title: ${{ steps.config.outputs.dataset-title }}
+          dataset-abstract: ${{ steps.config.outputs.dataset-abstract }}
+          dataset-organization: ${{ steps.config.outputs.dataset-organization }}
           ogc-feature-api: ${{ steps.config.outputs.ogc-feature-api }}
           # Slår opp secret-verdien dynamisk fra navnet i config (single-secret,
           # ingen toJSON). Faller tilbake på CLIENTID/CLIENTKEY hvis config ikke
@@ -354,7 +419,8 @@ jobs:
           output-directory: ${{ steps.config.outputs.output-directory }}
           product-slug: ${{ steps.config.outputs.product-slug }}
           scopes: ${{ steps.config.outputs.scopes }}
-          updated: ${{ steps.config.outputs.updated }}
+          updated: ${{ steps.dates.outputs.updated }}
+          created: ${{ steps.dates.outputs.created }}
           xmi-model: ${{ steps.config.outputs.xmi-model }}
           # Skriv også en tom GeoPackage av datamodellen når config har outputs: geopackage.
           geopackage-output: ${{ steps.config.outputs.geopackage-output }}
@@ -368,7 +434,8 @@ jobs:
           pygeoapi-gpkg-output: ${{ steps.config.outputs.pygeoapi-output }}
 
       # ShapeChange: generer GML/XSD- og/eller JSON Schema når config har
-      # outputs: xsd / jsonschema. Kjøres én gang PER datakilde (scope) i en
+      # outputs: xsd / jsonschema. Kjøres én gang PER datakilde (scope) som har valgt
+      # en ShapeChange-leveranse (scope.outputs, ellers produktets outputs), i en
       # bash-løkke — GitHub kan ikke loope et action-steg dynamisk. SCXML-modell +
       # config lages av run_shapechange.py (scope-agnostisk), JAR-en kjøres her.
       - name: Checkout ps.editor.actions (ShapeChange-skript)
@@ -416,7 +483,6 @@ jobs:
         if: steps.config.outputs.run-shapechange == 'true'
         env:
           SCOPES_JSON: ${{ steps.config.outputs.shapechange-scopes }}
-          TARGETS: ${{ steps.config.outputs.shapechange-targets }}
           LDPROXY_PROVIDER: ${{ steps.config.outputs.ldproxy-provider }}
         run: |
           set -uo pipefail
@@ -433,6 +499,7 @@ jobs:
             ns=$(get '.target_namespace'); xmlns=$(get '.xmlns_prefix')
             ver=$(get '.schema_version'); xsddoc=$(get '.xsd_document')
             jsondoc=$(get '.json_document'); jbase=$(get '.json_base_uri')
+            targets=$(get '.targets')
             if [ ! -f "$cat" ]; then
               echo "::warning::ShapeChange: mangler feature-katalog for '$sslug' ($cat) — hopper over"
               note+="- \`$sslug\`: ingen feature-katalog (hoppet over)"$'\n'
@@ -447,7 +514,7 @@ jobs:
                 --xmlns-prefix "$xmlns" --schema-version "$ver" \
                 --xsd-document "$xsddoc" --json-document "$jsondoc" \
                 --json-base-uri "$jbase" --json-schema-version draft-07 \
-                --targets "$TARGETS"; then
+                --targets "$targets"; then
               echo "::warning::ShapeChange: klarte ikke å bygge modell for '$sslug' — hopper over"
               note+="- \`$sslug\`: modell-bygging feilet"$'\n'
               echo "::endgroup::"; continue
@@ -463,7 +530,7 @@ jobs:
             note+="- \`$sslug\`: ${errs:-0} feil, ${warns:-0} advarsler"$'\n'
             # Valgt ldproxy-dialekt: skriv om provideren til GeoPackage (peker på den
             # genererte gpkg-en) når brukeren har valgt det. 'postgis' er no-op.
-            if [ "${LDPROXY_PROVIDER:-postgis}" = "geopackage" ]; then
+            if [ "${LDPROXY_PROVIDER:-postgis}" = "geopackage" ] && [[ ",$targets," == *",ldproxy,"* ]]; then
               python "$run_sc" --mode ldproxy-provider --output-dir "$outdir" \
                 --ldproxy-provider geopackage \
                 || echo "::warning::ldproxy: klarte ikke skrive GeoPackage-provider for '$sslug'"
@@ -539,7 +606,8 @@ jobs:
           xmi-feature-catalogue-markdown: ${{ steps.prepare.outputs.xmi-feature-catalogue-markdown }}
           xmi-feature-catalogue-uml: ${{ steps.prepare.outputs.xmi-feature-catalogue-uml }}
           xmi-feature-catalogue-png: ${{ steps.xmi-feature-png.outputs.path }}
-          updated: ${{ steps.config.outputs.updated }}
+          updated: ${{ steps.dates.outputs.updated }}
+          created: ${{ steps.dates.outputs.created }}
           # Raw-lenker til de genererte output-filene (GeoPackage/skjema) i Leveranse-tabellen.
           # Peker på default-branchen, der filene ligger etter at PR-en er merget.
           repo-raw-base: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.event.repository.default_branch }}
