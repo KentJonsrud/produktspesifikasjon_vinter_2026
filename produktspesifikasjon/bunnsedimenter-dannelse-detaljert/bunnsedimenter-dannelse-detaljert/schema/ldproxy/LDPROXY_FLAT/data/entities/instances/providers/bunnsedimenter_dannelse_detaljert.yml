@@ -1,0 +1,420 @@
+---
+id: bunnsedimenter_dannelse_detaljert
+enabled: true
+providerType: FEATURE
+providerSubType: SQL
+nativeCrs:
+  code: 25833
+  forceAxisOrder: NONE
+nativeTimeZone: Europe/Oslo
+connectionInfo:
+  database: FIXME
+  host: FIXME
+  user: FIXME
+  password: FIXME-base64-encoded
+  schemas:
+  - public
+sourcePathDefaults:
+  primaryKey: objid
+  sortKey: objid
+types:
+  dataavgrensning:
+    sourcePath: /dataavgrensning
+    type: OBJECT
+    objectType: Dataavgrensning
+    description: "Generell avgrensningslinje, f.eks. mellom datasett med ulik kvalitet, innhold eller detaljering"
+    properties:
+      oid:
+        sourcePath: objid
+        type: INTEGER
+        role: ID
+      geometry:
+        sourcePath: geometry
+        type: GEOMETRY
+        role: PRIMARY_GEOMETRY
+        geometryType: LINE_STRING
+        constraints:
+          required: true
+      lokalid:
+        sourcePath: lokalid
+        type: STRING
+        description: lokalid
+      identifikasjon_lokalId:
+        sourcePath: identifikasjon_lokalid
+        type: STRING
+        label: identifikasjon_lokalId
+        description: "Lokal identifikator, tildelt av dataleverendør/dataforvalter. Den lokale identifikatoren er unik innenfor navnerommet, ingen andre objekter har samme identifikator.<br/>NOTE: Det er data leverendørens ansvar å sørge for at denne lokale identifikatoren er unik innenfor navnerommet."
+      identifikasjon_navnerom:
+        sourcePath: identifikasjon_navnerom
+        type: STRING
+        label: identifikasjon_navnerom
+        description: |-
+          Navnerom som unikt identifiserer datakilden til objektet, starter med to bokstavs kode jfr ISO 3166. Benytter understreking  ("_") dersom data produsenten ikke er assosiert med bare et land.
+          <br/>NOTE 1 : Verdien for nanverom vil eies av den dataprodusent som har ansvar for de unike identifikatorene og vil registreres i "INSPIRE external  Object Identifier Namespaces Register"<br/>Eksempel: NO for Norge.
+      identifikasjon_versjonId:
+        sourcePath: identifikasjon_versjonid
+        type: STRING
+        label: identifikasjon_versjonId
+        description: "Identifikasjon av en spesiell versjon av et geografisk objekt (instans), maksimum lengde på 25 karakterers. Dersom spesifikasjonen av et geografisk objekt med en identifikasjon inkludererer livsløpssyklusinformasjon, benyttes denne versjonId for å skille mellom ulike versjoner av samme objekt. versjonId er en unik  identifikasjon av versjonen. <br/>NOTE Maksimum lengde er valgt for å tillate tidsregistrering i henhold til  ISO 8601, slik som  \"2007-02-12T12:12:12+05:30\" som versjonId."
+      førsteDigitaliseringsdato:
+        sourcePath: førstedigitaliseringsdato
+        type: DATE
+        role: PRIMARY_INSTANT
+        description: "Dato når en representasjon av objektet i digital form første gang ble etablert<br/>Merknad: <br/>FørsteDigitaliseringsdato kan skille seg fra førsteDatafangstdato ved at den første datafangsten skjedde analogt og gjort om til digital form senere i en produksjonsprosess. <br/>Eventuelt at innlegging i databasen skjedde på et senere tidspunkt enn registreringen /observasjonen / målingen av objektet."
+      oppdateringsdato:
+        sourcePath: oppdateringsdato
+        type: DATE
+        description: "Dato for siste endring på objektetdataene <br/>Merknad: \nOppdateringsdato kan være forskjellig fra Datafangsdato ved at data som er registrert kan bufres en kortere eller lengre periode før disse legges inn i datasystemet (databasen).<br/>-Definition-<br/>Date and time at which this version of the spatial object was inserted or changed in the spatial data set."
+      datauttaksdato:
+        sourcePath: datauttaksdato
+        type: DATE
+        description: Dato for uttak fra en database<br/>Merknad:<br/>Skiller seg fra Kopidato ved at en ikke skiller på om det er uttak fra en originaldatabase eller en kopidatabase.
+      temakvalitet:
+        sourcePath: temakvalitet
+        type: STRING
+        description: |-
+          Kvaliteten på registrering/kartlegging av tema sett i forhold til faktiske forhold i naturen. Ulik tematisk oppløsning/generaliseringsgrad kan være styrt av temaets samfunnsmessige betydning, områdets arealmessige betydning eller prosjektets økonomi. Med nøyaktighet i denne sammenheng menes hvor korrekt registreringen avspeiler objektets posisjon i naturen og presisjonen i valg av tematisk innhold i forhold til generalisering
+          <br/>Merknad: Tematisk oppløsning/generaliseringsgrad kan være styrt av temaets samfunnsmessige betydning, områdets arealmessige betydning eller prosjektets målsetning
+        constraints:
+          codelist: Temakvalitet
+      geolPavisningstype:
+        sourcePath: geolpavisningstype
+        type: STRING
+        description: "Hvor sikkert et geologisk objekt er påvist i terrenget, eller hvilken metode som ligger til grunn for å påvisningen/registreringen."
+        constraints:
+          codelist: GeolPavisningstype
+      geolPavisningstypeNavn:
+        sourcePath: geolpavisningstypenavn
+        type: STRING
+        description: "Hvor sikkert et geologisk objekt er påvist i terrenget, eller hvilken metode som ligger til grunn for å påvisningen/registreringen."
+      kvalitet_målemetode:
+        sourcePath: kvalitet_målemetode
+        type: STRING
+        label: kvalitet_målemetode
+        description: "Kode på metode for måling i grunnriss (x,y), og høyde (z) når metoden er den samme som ved måling i grunnriss"
+        constraints:
+          codelist: M_lemetode
+      kvalitet_målemetodeNavn:
+        sourcePath: kvalitet_målemetodenavn
+        type: STRING
+        label: kvalitet_målemetodeNavn
+        description: "Navn på metode for måling i grunnriss (x,y), og høyde (z) når metoden er den samme som ved måling i grunnriss"
+      kvalitet_nøyaktighet:
+        sourcePath: kvalitet_nøyaktighet
+        type: INTEGER
+        label: kvalitet_nøyaktighet
+        description: Punktstandardavviket i grunnriss for punkter samt tverravvik for linjer<br/>Merknad:<br/>Oppgitt i cm
+      medium:
+        sourcePath: medium
+        type: STRING
+        description: |-
+          Objektets beliggenhet i forhold til jordoverflaten<br/>Eksempel:
+          På bro, i tunnel, inne i et bygningsmessig anlegg, etc.
+        constraints:
+          codelist: Medium
+      mediumNavn:
+        sourcePath: mediumnavn
+        type: STRING
+        description: |-
+          Objektets beliggenhet i forhold til jordoverflaten<br/>Eksempel:
+          På bro, i tunnel, inne i et bygningsmessig anlegg, etc.
+      opphav:
+        sourcePath: opphav
+        type: STRING
+        description: |-
+          Referanse til opphavsmaterialet, kildematerialet, organisasjons/publiseringskilde
+          <br/>Merknad: <br/>Kan også beskrive navn på person og årsak til oppdatering
+  fiktivdelelinje:
+    sourcePath: /fiktivdelelinje
+    type: OBJECT
+    objectType: FiktivDelelinje
+    description: "Linje for å dele opp store flateobjekter<br/>Merknad: <br/>En del produktspesifikasjoner benytter spesifikke fiktive delelinjer."
+    properties:
+      oid:
+        sourcePath: objid
+        type: INTEGER
+        role: ID
+      geometry:
+        sourcePath: geometry
+        type: GEOMETRY
+        role: PRIMARY_GEOMETRY
+        geometryType: LINE_STRING
+        constraints:
+          required: true
+      lokalid:
+        sourcePath: lokalid
+        type: INTEGER
+  geolavgrlinje:
+    sourcePath: /geolavgrlinje
+    type: OBJECT
+    objectType: GeolAvgrLinje
+    description: Generell avgrensning av geologisk objekt<br/>-- Definition -- <br/>General delimitation of geological object
+    properties:
+      oid:
+        sourcePath: objid
+        type: INTEGER
+        role: ID
+      geometry:
+        sourcePath: geometry
+        type: GEOMETRY
+        role: PRIMARY_GEOMETRY
+        geometryType: LINE_STRING
+        constraints:
+          required: true
+      lokalid:
+        sourcePath: lokalid
+        type: STRING
+        description: lokalid
+      identifikasjon_lokalId:
+        sourcePath: identifikasjon_lokalid
+        type: STRING
+        label: identifikasjon_lokalId
+        description: "Lokal identifikator, tildelt av dataleverendør/dataforvalter. Den lokale identifikatoren er unik innenfor navnerommet, ingen andre objekter har samme identifikator.<br/>NOTE: Det er data leverendørens ansvar å sørge for at denne lokale identifikatoren er unik innenfor navnerommet."
+      identifikasjon_navnerom:
+        sourcePath: identifikasjon_navnerom
+        type: STRING
+        label: identifikasjon_navnerom
+        description: |-
+          Navnerom som unikt identifiserer datakilden til objektet, starter med to bokstavs kode jfr ISO 3166. Benytter understreking  ("_") dersom data produsenten ikke er assosiert med bare et land.
+          <br/>NOTE 1 : Verdien for nanverom vil eies av den dataprodusent som har ansvar for de unike identifikatorene og vil registreres i "INSPIRE external  Object Identifier Namespaces Register"<br/>Eksempel: NO for Norge.
+      identifikasjon_versjonId:
+        sourcePath: identifikasjon_versjonid
+        type: STRING
+        label: identifikasjon_versjonId
+        description: "Identifikasjon av en spesiell versjon av et geografisk objekt (instans), maksimum lengde på 25 karakterers. Dersom spesifikasjonen av et geografisk objekt med en identifikasjon inkludererer livsløpssyklusinformasjon, benyttes denne versjonId for å skille mellom ulike versjoner av samme objekt. versjonId er en unik  identifikasjon av versjonen. <br/>NOTE Maksimum lengde er valgt for å tillate tidsregistrering i henhold til  ISO 8601, slik som  \"2007-02-12T12:12:12+05:30\" som versjonId."
+      førsteDigitaliseringsdato:
+        sourcePath: førstedigitaliseringsdato
+        type: DATE
+        role: PRIMARY_INSTANT
+        description: "Dato når en representasjon av objektet i digital form første gang ble etablert<br/>Merknad: <br/>FørsteDigitaliseringsdato kan skille seg fra førsteDatafangstdato ved at den første datafangsten skjedde analogt og gjort om til digital form senere i en produksjonsprosess. <br/>Eventuelt at innlegging i databasen skjedde på et senere tidspunkt enn registreringen /observasjonen / målingen av objektet."
+      oppdateringsdato:
+        sourcePath: oppdateringsdato
+        type: DATE
+        description: "Dato for siste endring på objektetdataene <br/>Merknad: \nOppdateringsdato kan være forskjellig fra Datafangsdato ved at data som er registrert kan bufres en kortere eller lengre periode før disse legges inn i datasystemet (databasen).<br/>-Definition-<br/>Date and time at which this version of the spatial object was inserted or changed in the spatial data set."
+      datauttaksdato:
+        sourcePath: datauttaksdato
+        type: DATE
+        description: Dato for uttak fra en database<br/>Merknad:<br/>Skiller seg fra Kopidato ved at en ikke skiller på om det er uttak fra en originaldatabase eller en kopidatabase.
+      temakvalitet:
+        sourcePath: temakvalitet
+        type: STRING
+        description: |-
+          Kvaliteten på registrering/kartlegging av tema sett i forhold til faktiske forhold i naturen. Ulik tematisk oppløsning/generaliseringsgrad kan være styrt av temaets samfunnsmessige betydning, områdets arealmessige betydning eller prosjektets økonomi. Med nøyaktighet i denne sammenheng menes hvor korrekt registreringen avspeiler objektets posisjon i naturen og presisjonen i valg av tematisk innhold i forhold til generalisering
+          <br/>Merknad: Tematisk oppløsning/generaliseringsgrad kan være styrt av temaets samfunnsmessige betydning, områdets arealmessige betydning eller prosjektets målsetning
+        constraints:
+          codelist: Temakvalitet
+      geolPavisningstype:
+        sourcePath: geolpavisningstype
+        type: STRING
+        description: "Hvor sikkert et geologisk objekt er påvist i terrenget, eller hvilken metode som ligger til grunn for å påvisningen/registreringen."
+        constraints:
+          codelist: GeolPavisningstype
+      geolPavisningstypeNavn:
+        sourcePath: geolpavisningstypenavn
+        type: STRING
+        description: "Hvor sikkert et geologisk objekt er påvist i terrenget, eller hvilken metode som ligger til grunn for å påvisningen/registreringen."
+      kvalitet_målemetode:
+        sourcePath: kvalitet_målemetode
+        type: STRING
+        label: kvalitet_målemetode
+        description: "Kode på metode for måling i grunnriss (x,y), og høyde (z) når metoden er den samme som ved måling i grunnriss"
+        constraints:
+          codelist: M_lemetode
+      kvalitet_målemetodeNavn:
+        sourcePath: kvalitet_målemetodenavn
+        type: STRING
+        label: kvalitet_målemetodeNavn
+        description: "Navn på metode for måling i grunnriss (x,y), og høyde (z) når metoden er den samme som ved måling i grunnriss"
+      kvalitet_nøyaktighet:
+        sourcePath: kvalitet_nøyaktighet
+        type: INTEGER
+        label: kvalitet_nøyaktighet
+        description: Punktstandardavviket i grunnriss for punkter samt tverravvik for linjer<br/>Merknad:<br/>Oppgitt i cm
+      medium:
+        sourcePath: medium
+        type: STRING
+        description: |-
+          Objektets beliggenhet i forhold til jordoverflaten<br/>Eksempel:
+          På bro, i tunnel, inne i et bygningsmessig anlegg, etc.
+        constraints:
+          codelist: Medium
+      mediumNavn:
+        sourcePath: mediumnavn
+        type: STRING
+        description: |-
+          Objektets beliggenhet i forhold til jordoverflaten<br/>Eksempel:
+          På bro, i tunnel, inne i et bygningsmessig anlegg, etc.
+      opphav:
+        sourcePath: opphav
+        type: STRING
+        description: |-
+          Referanse til opphavsmaterialet, kildematerialet, organisasjons/publiseringskilde
+          <br/>Merknad: <br/>Kan også beskrive navn på person og årsak til oppdatering
+  losmasseflate:
+    sourcePath: /losmasseflate
+    type: OBJECT
+    objectType: LosmasseFlate
+    description: "Areal hvor løsmasser/sedimenter har samme kornstørrelse<br/>Merknad: <br/>Kornstørrelseflate må ha enten sedKornstorrelse eller losmKornstorrelse, sedKornstorrelse gjelder for kartlegging marint/i sjø - mens losmKornstorrelse gjelder for kartlegging på land."
+    properties:
+      oid:
+        sourcePath: objid
+        type: INTEGER
+        role: ID
+      geometry:
+        sourcePath: geometry
+        type: GEOMETRY
+        role: PRIMARY_GEOMETRY
+        geometryType: POLYGON
+        constraints:
+          required: true
+      lokalid:
+        sourcePath: lokalid
+        type: STRING
+        description: lokalid
+      identifikasjon_lokalId:
+        sourcePath: identifikasjon_lokalid
+        type: STRING
+        label: identifikasjon_lokalId
+        description: "Lokal identifikator, tildelt av dataleverendør/dataforvalter. Den lokale identifikatoren er unik innenfor navnerommet, ingen andre objekter har samme identifikator.<br/>NOTE: Det er data leverendørens ansvar å sørge for at denne lokale identifikatoren er unik innenfor navnerommet."
+      identifikasjon_navnerom:
+        sourcePath: identifikasjon_navnerom
+        type: STRING
+        label: identifikasjon_navnerom
+        description: |-
+          Navnerom som unikt identifiserer datakilden til objektet, starter med to bokstavs kode jfr ISO 3166. Benytter understreking  ("_") dersom data produsenten ikke er assosiert med bare et land.
+          <br/>NOTE 1 : Verdien for nanverom vil eies av den dataprodusent som har ansvar for de unike identifikatorene og vil registreres i "INSPIRE external  Object Identifier Namespaces Register"<br/>Eksempel: NO for Norge.
+      identifikasjon_versjonId:
+        sourcePath: identifikasjon_versjonid
+        type: STRING
+        label: identifikasjon_versjonId
+        description: "Identifikasjon av en spesiell versjon av et geografisk objekt (instans), maksimum lengde på 25 karakterers. Dersom spesifikasjonen av et geografisk objekt med en identifikasjon inkludererer livsløpssyklusinformasjon, benyttes denne versjonId for å skille mellom ulike versjoner av samme objekt. versjonId er en unik  identifikasjon av versjonen. <br/>NOTE Maksimum lengde er valgt for å tillate tidsregistrering i henhold til  ISO 8601, slik som  \"2007-02-12T12:12:12+05:30\" som versjonId."
+      datauttaksdato:
+        sourcePath: datauttaksdato
+        type: DATE
+        role: PRIMARY_INSTANT
+        description: Dato for uttak fra en database<br/>Merknad:<br/>Skiller seg fra Kopidato ved at en ikke skiller på om det er uttak fra en originaldatabase eller en kopidatabase.
+        constraints:
+          required: true
+      førsteDigitaliseringsdato:
+        sourcePath: førstedigitaliseringsdato
+        type: DATE
+        description: "Dato når en representasjon av objektet i digital form første gang ble etablert<br/>Merknad: <br/>FørsteDigitaliseringsdato kan skille seg fra førsteDatafangstdato ved at den første datafangsten skjedde analogt og gjort om til digital form senere i en produksjonsprosess. <br/>Eventuelt at innlegging i databasen skjedde på et senere tidspunkt enn registreringen /observasjonen / målingen av objektet."
+      losmassetype:
+        sourcePath: losmassetype
+        type: STRING
+        description: Kvartærgeologiske løsmassetyper (jordartstyper)
+        constraints:
+          codelist: Losmassetype
+          required: true
+      losmassetypeNavn:
+        sourcePath: losmassetypenavn
+        type: STRING
+        description: Kvartærgeologiske løsmassetyper (jordartstyper)
+        constraints:
+          required: true
+  losmassegrense:
+    sourcePath: /losmassegrense
+    type: OBJECT
+    objectType: LosmasseGrense
+    description: Avgrensning av ulike typer løsmasser (jordarter)
+    properties:
+      oid:
+        sourcePath: objid
+        type: INTEGER
+        role: ID
+      geometry:
+        sourcePath: geometry
+        type: GEOMETRY
+        role: PRIMARY_GEOMETRY
+        geometryType: LINE_STRING
+        constraints:
+          required: true
+      lokalid:
+        sourcePath: lokalid
+        type: STRING
+        description: lokalid
+      identifikasjon_lokalId:
+        sourcePath: identifikasjon_lokalid
+        type: STRING
+        label: identifikasjon_lokalId
+        description: "Lokal identifikator, tildelt av dataleverendør/dataforvalter. Den lokale identifikatoren er unik innenfor navnerommet, ingen andre objekter har samme identifikator.<br/>NOTE: Det er data leverendørens ansvar å sørge for at denne lokale identifikatoren er unik innenfor navnerommet."
+      identifikasjon_navnerom:
+        sourcePath: identifikasjon_navnerom
+        type: STRING
+        label: identifikasjon_navnerom
+        description: |-
+          Navnerom som unikt identifiserer datakilden til objektet, starter med to bokstavs kode jfr ISO 3166. Benytter understreking  ("_") dersom data produsenten ikke er assosiert med bare et land.
+          <br/>NOTE 1 : Verdien for nanverom vil eies av den dataprodusent som har ansvar for de unike identifikatorene og vil registreres i "INSPIRE external  Object Identifier Namespaces Register"<br/>Eksempel: NO for Norge.
+      identifikasjon_versjonId:
+        sourcePath: identifikasjon_versjonid
+        type: STRING
+        label: identifikasjon_versjonId
+        description: "Identifikasjon av en spesiell versjon av et geografisk objekt (instans), maksimum lengde på 25 karakterers. Dersom spesifikasjonen av et geografisk objekt med en identifikasjon inkludererer livsløpssyklusinformasjon, benyttes denne versjonId for å skille mellom ulike versjoner av samme objekt. versjonId er en unik  identifikasjon av versjonen. <br/>NOTE Maksimum lengde er valgt for å tillate tidsregistrering i henhold til  ISO 8601, slik som  \"2007-02-12T12:12:12+05:30\" som versjonId."
+      førsteDigitaliseringsdato:
+        sourcePath: førstedigitaliseringsdato
+        type: DATE
+        role: PRIMARY_INSTANT
+        description: "Dato når en representasjon av objektet i digital form første gang ble etablert<br/>Merknad: <br/>FørsteDigitaliseringsdato kan skille seg fra førsteDatafangstdato ved at den første datafangsten skjedde analogt og gjort om til digital form senere i en produksjonsprosess. <br/>Eventuelt at innlegging i databasen skjedde på et senere tidspunkt enn registreringen /observasjonen / målingen av objektet."
+      oppdateringsdato:
+        sourcePath: oppdateringsdato
+        type: DATE
+        description: "Dato for siste endring på objektetdataene <br/>Merknad: \nOppdateringsdato kan være forskjellig fra Datafangsdato ved at data som er registrert kan bufres en kortere eller lengre periode før disse legges inn i datasystemet (databasen).<br/>-Definition-<br/>Date and time at which this version of the spatial object was inserted or changed in the spatial data set."
+      datauttaksdato:
+        sourcePath: datauttaksdato
+        type: DATE
+        description: Dato for uttak fra en database<br/>Merknad:<br/>Skiller seg fra Kopidato ved at en ikke skiller på om det er uttak fra en originaldatabase eller en kopidatabase.
+      temakvalitet:
+        sourcePath: temakvalitet
+        type: STRING
+        description: |-
+          Kvaliteten på registrering/kartlegging av tema sett i forhold til faktiske forhold i naturen. Ulik tematisk oppløsning/generaliseringsgrad kan være styrt av temaets samfunnsmessige betydning, områdets arealmessige betydning eller prosjektets økonomi. Med nøyaktighet i denne sammenheng menes hvor korrekt registreringen avspeiler objektets posisjon i naturen og presisjonen i valg av tematisk innhold i forhold til generalisering
+          <br/>Merknad: Tematisk oppløsning/generaliseringsgrad kan være styrt av temaets samfunnsmessige betydning, områdets arealmessige betydning eller prosjektets målsetning
+        constraints:
+          codelist: Temakvalitet
+      geolPavisningstype:
+        sourcePath: geolpavisningstype
+        type: STRING
+        description: "Hvor sikkert et geologisk objekt er påvist i terrenget, eller hvilken metode som ligger til grunn for å påvisningen/registreringen."
+        constraints:
+          codelist: GeolPavisningstype
+      geolPavisningstypeNavn:
+        sourcePath: geolpavisningstypenavn
+        type: STRING
+        description: "Hvor sikkert et geologisk objekt er påvist i terrenget, eller hvilken metode som ligger til grunn for å påvisningen/registreringen."
+      kvalitet_målemetode:
+        sourcePath: kvalitet_målemetode
+        type: STRING
+        label: kvalitet_målemetode
+        description: "Kode på metode for måling i grunnriss (x,y), og høyde (z) når metoden er den samme som ved måling i grunnriss"
+        constraints:
+          codelist: M_lemetode
+      kvalitet_målemetodeNavn:
+        sourcePath: kvalitet_målemetodenavn
+        type: STRING
+        label: kvalitet_målemetodeNavn
+        description: "Navn på metode for måling i grunnriss (x,y), og høyde (z) når metoden er den samme som ved måling i grunnriss"
+      kvalitet_nøyaktighet:
+        sourcePath: kvalitet_nøyaktighet
+        type: INTEGER
+        label: kvalitet_nøyaktighet
+        description: Punktstandardavviket i grunnriss for punkter samt tverravvik for linjer<br/>Merknad:<br/>Oppgitt i cm
+      medium:
+        sourcePath: medium
+        type: STRING
+        description: |-
+          Objektets beliggenhet i forhold til jordoverflaten<br/>Eksempel:
+          På bro, i tunnel, inne i et bygningsmessig anlegg, etc.
+        constraints:
+          codelist: Medium
+      mediumNavn:
+        sourcePath: mediumnavn
+        type: STRING
+        description: |-
+          Objektets beliggenhet i forhold til jordoverflaten<br/>Eksempel:
+          På bro, i tunnel, inne i et bygningsmessig anlegg, etc.
+      opphav:
+        sourcePath: opphav
+        type: STRING
+        description: |-
+          Referanse til opphavsmaterialet, kildematerialet, organisasjons/publiseringskilde
+          <br/>Merknad: <br/>Kan også beskrive navn på person og årsak til oppdatering

@@ -339,6 +339,82 @@
         ],
         "deliveryScope": "Tjeneste"
       }
+    },
+    {
+      "delivery": {
+        "deliveryMedium": {
+          "deliveryMediumName": "GeoPackage: bunnsedimenter-dannelse-detaljert",
+          "deliveryService": {
+            "serviceEndpoint": "https://raw.githubusercontent.com/KentJonsrud/produktspesifikasjon_vinter_2026/main/produktspesifikasjon/bunnsedimenter-dannelse-detaljert/bunnsedimenter-dannelse-detaljert/bunnsedimenter-dannelse-detaljert.gpkg",
+            "serviceProperty": {
+              "type": "Fil",
+              "value": "Nedlasting"
+            }
+          }
+        },
+        "deliveryFormat": [
+          {
+            "formatName": "GPKG"
+          }
+        ]
+      }
+    },
+    {
+      "delivery": {
+        "deliveryMedium": {
+          "deliveryMediumName": "PostGIS-skript: bunnsedimenter-dannelse-detaljert.postgis",
+          "deliveryService": {
+            "serviceEndpoint": "https://raw.githubusercontent.com/KentJonsrud/produktspesifikasjon_vinter_2026/main/produktspesifikasjon/bunnsedimenter-dannelse-detaljert/bunnsedimenter-dannelse-detaljert/bunnsedimenter-dannelse-detaljert.postgis.sql",
+            "serviceProperty": {
+              "type": "Fil",
+              "value": "Nedlasting"
+            }
+          }
+        },
+        "deliveryFormat": [
+          {
+            "formatName": "SQL"
+          }
+        ]
+      }
+    },
+    {
+      "delivery": {
+        "deliveryMedium": {
+          "deliveryMediumName": "GML/XSD-skjema: bunnsedimenter-dannelse-detaljert",
+          "deliveryService": {
+            "serviceEndpoint": "https://raw.githubusercontent.com/KentJonsrud/produktspesifikasjon_vinter_2026/main/produktspesifikasjon/bunnsedimenter-dannelse-detaljert/bunnsedimenter-dannelse-detaljert/schema/xsd/INPUT/bunnsedimenter-dannelse-detaljert.xsd",
+            "serviceProperty": {
+              "type": "Fil",
+              "value": "Nedlasting"
+            }
+          }
+        },
+        "deliveryFormat": [
+          {
+            "formatName": "XSD"
+          }
+        ]
+      }
+    },
+    {
+      "delivery": {
+        "deliveryMedium": {
+          "deliveryMediumName": "JSON Schema: bunnsedimenter-dannelse-detaljert",
+          "deliveryService": {
+            "serviceEndpoint": "https://raw.githubusercontent.com/KentJonsrud/produktspesifikasjon_vinter_2026/main/produktspesifikasjon/bunnsedimenter-dannelse-detaljert/bunnsedimenter-dannelse-detaljert/schema/jsonschema/INPUT/bunnsedimenterdannelsedetaljert/bunnsedimenter-dannelse-detaljert.json",
+            "serviceProperty": {
+              "type": "Fil",
+              "value": "Nedlasting"
+            }
+          }
+        },
+        "deliveryFormat": [
+          {
+            "formatName": "JSON Schema"
+          }
+        ]
+      }
     }
   ],
   "metadataSection": {
@@ -382,7 +458,7 @@
     "datafangst_og_produksjon": 82,
     "vedlikehold": 3,
     "presentasjon": 2,
-    "leveranse": 45,
+    "leveranse": 71,
     "metadata": 18,
     "tilleggsinformasjon": 47,
     "datamodell": 3013

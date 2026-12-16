@@ -1,0 +1,305 @@
+# pygeoapi-konfigurasjon — generert fra datamodellen og metadata i Geonorge.
+# Verdier merket "<REPLACE_ME>" må fylles inn før tjenesten kan startes.
+server:
+  bind:
+    host: 0.0.0.0
+    port: 5000
+  cors: false
+  url: ${PYGEOAPI_SERVER_URL:-http://localhost:5000}
+  mimetype: application/json; charset=UTF-8
+  encoding: utf-8
+  gzip: false
+  languages:
+  - nb-NO
+  pretty_print: true
+  admin: ${PYGEOAPI_SERVER_ADMIN:-false}
+  limits:
+    default_items: 20
+    max_items: 100
+  map:
+    url: https://tile.openstreetmap.org/{z}/{x}/{y}.png
+    attribution: '&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap
+      contributors</a>'
+logging:
+  level: ERROR
+metadata:
+  identification:
+    title: Bunnsedimenter (dannelse), detaljert
+    description: Datasettet viser bunnsedimenter i havbunnens øvre del (1-2 m under
+      sjøbunnen), klassifisert etter jordartstype. Dette kartet skal da tilsvare et
+      kvartærgeologisk kart. Datasettet dekker kystnære områder der det er utført
+      maringeologisk kartlegging i detaljert målestokk. Detaljeringsgrad varierer
+      mellom data fra ulike kartleggingsprosjekter.
+    keywords:
+    - avsetning
+    - sediment
+    - bart fjell
+    - bunntyper
+    - ekkolodd
+    - geologi
+    - habitat
+    - hav
+    - havbunn
+    - løsmasser
+    - MAREANO
+    - marin
+    - maringeologi
+    - multistråleekkolodd
+    - overflatesediment
+    - undervanns
+    - sjøbunn
+    - kartlegging
+    - natur
+    - naturtype
+    - NGU
+    - prosesser
+    - jordart
+    - kvartære sedimenter
+    - glasimarin
+    - morene
+    - skredavsetning
+    - løsmasseskred
+    - suspensjonsavsetning
+    - bunnstrøm
+    - Havområder
+    - Inspire
+    - Norge digitalt
+    - geodataloven
+    - MarineGrunnkart
+    - fellesDatakatalog
+    - ØkologiskGrunnkart
+    keywords_type: theme
+    terms_of_service: Åpne data
+    url: https://kartkatalog.geonorge.no/metadata/8baa6e54-774e-4789-9e64-1c50f32098f4
+  license:
+    name: Norsk lisens for offentlige data (NLOD)
+    url: http://data.norge.no/nlod/no/1.0
+  provider:
+    name: Norges geologiske undersøkelse
+    url: "<REPLACE_ME>"
+  contact:
+    name: Norges geologiske undersøkelse
+    email: metadataansvarlig@ngu.no
+    url: "<REPLACE_ME>"
+resources:
+  dataavgrensning:
+    type: collection
+    title: Dataavgrensning
+    description: Generell avgrensningslinje, f.eks. mellom datasett med ulik kvalitet,
+      innhold eller detaljering
+    keywords:
+    - Dataavgrensning
+    extents:
+      spatial:
+        bbox:
+        - 6.0
+        - 62.4
+        - 30.0
+        - 81.0
+        crs: http://www.opengis.net/def/crs/OGC/1.3/CRS84
+    providers:
+    - type: feature
+      name: PostgreSQL
+      data:
+        host: "<REPLACE_ME>"
+        port: "<REPLACE_ME>"
+        dbname: bunnsedimenter_dannelse_detaljert
+        user: "<REPLACE_ME>"
+        password: "<REPLACE_ME>"
+        search_path:
+        - public
+      id_field: objid
+      table: dataavgrensning
+      geom_field: geometry
+      crs:
+      - http://www.opengis.net/def/crs/OGC/1.3/CRS84
+      - http://www.opengis.net/def/crs/EPSG/0/25832
+      - http://www.opengis.net/def/crs/EPSG/0/25833
+      - http://www.opengis.net/def/crs/EPSG/0/25835
+      - http://www.opengis.net/def/crs/EPSG/0/5972
+      - http://www.opengis.net/def/crs/EPSG/0/5973
+      - http://www.opengis.net/def/crs/EPSG/0/5975
+      - http://www.opengis.net/def/crs/EPSG/0/3857
+      - http://www.opengis.net/def/crs/EPSG/0/3575
+      - http://www.opengis.net/def/crs/EPSG/0/4326
+      - http://www.opengis.net/def/crs/EPSG/0/3035
+      - http://www.opengis.net/def/crs/EPSG/0/4258
+      - http://www.opengis.net/def/crs/EPSG/0/5942
+      storage_crs: http://www.opengis.net/def/crs/EPSG/0/4258
+  fiktiv-delelinje:
+    type: collection
+    title: FiktivDelelinje
+    description: 'Linje for å dele opp store flateobjekter<br/>Merknad: <br/>En del
+      produktspesifikasjoner benytter spesifikke fiktive delelinjer.'
+    keywords:
+    - FiktivDelelinje
+    extents:
+      spatial:
+        bbox:
+        - 6.0
+        - 62.4
+        - 30.0
+        - 81.0
+        crs: http://www.opengis.net/def/crs/OGC/1.3/CRS84
+    providers:
+    - type: feature
+      name: PostgreSQL
+      data:
+        host: "<REPLACE_ME>"
+        port: "<REPLACE_ME>"
+        dbname: bunnsedimenter_dannelse_detaljert
+        user: "<REPLACE_ME>"
+        password: "<REPLACE_ME>"
+        search_path:
+        - public
+      id_field: objid
+      table: fiktivdelelinje
+      geom_field: geometry
+      crs:
+      - http://www.opengis.net/def/crs/OGC/1.3/CRS84
+      - http://www.opengis.net/def/crs/EPSG/0/25832
+      - http://www.opengis.net/def/crs/EPSG/0/25833
+      - http://www.opengis.net/def/crs/EPSG/0/25835
+      - http://www.opengis.net/def/crs/EPSG/0/5972
+      - http://www.opengis.net/def/crs/EPSG/0/5973
+      - http://www.opengis.net/def/crs/EPSG/0/5975
+      - http://www.opengis.net/def/crs/EPSG/0/3857
+      - http://www.opengis.net/def/crs/EPSG/0/3575
+      - http://www.opengis.net/def/crs/EPSG/0/4326
+      - http://www.opengis.net/def/crs/EPSG/0/3035
+      - http://www.opengis.net/def/crs/EPSG/0/4258
+      - http://www.opengis.net/def/crs/EPSG/0/5942
+      storage_crs: http://www.opengis.net/def/crs/EPSG/0/4258
+  geol-avgr-linje:
+    type: collection
+    title: GeolAvgrLinje
+    description: Generell avgrensning av geologisk objekt<br/>-- Definition -- <br/>General
+      delimitation of geological object
+    keywords:
+    - GeolAvgrLinje
+    extents:
+      spatial:
+        bbox:
+        - 6.0
+        - 62.4
+        - 30.0
+        - 81.0
+        crs: http://www.opengis.net/def/crs/OGC/1.3/CRS84
+    providers:
+    - type: feature
+      name: PostgreSQL
+      data:
+        host: "<REPLACE_ME>"
+        port: "<REPLACE_ME>"
+        dbname: bunnsedimenter_dannelse_detaljert
+        user: "<REPLACE_ME>"
+        password: "<REPLACE_ME>"
+        search_path:
+        - public
+      id_field: objid
+      table: geolavgrlinje
+      geom_field: geometry
+      crs:
+      - http://www.opengis.net/def/crs/OGC/1.3/CRS84
+      - http://www.opengis.net/def/crs/EPSG/0/25832
+      - http://www.opengis.net/def/crs/EPSG/0/25833
+      - http://www.opengis.net/def/crs/EPSG/0/25835
+      - http://www.opengis.net/def/crs/EPSG/0/5972
+      - http://www.opengis.net/def/crs/EPSG/0/5973
+      - http://www.opengis.net/def/crs/EPSG/0/5975
+      - http://www.opengis.net/def/crs/EPSG/0/3857
+      - http://www.opengis.net/def/crs/EPSG/0/3575
+      - http://www.opengis.net/def/crs/EPSG/0/4326
+      - http://www.opengis.net/def/crs/EPSG/0/3035
+      - http://www.opengis.net/def/crs/EPSG/0/4258
+      - http://www.opengis.net/def/crs/EPSG/0/5942
+      storage_crs: http://www.opengis.net/def/crs/EPSG/0/4258
+  losmasse-flate:
+    type: collection
+    title: LosmasseFlate
+    description: 'Areal hvor løsmasser/sedimenter har samme kornstørrelse<br/>Merknad:
+      <br/>Kornstørrelseflate må ha enten sedKornstorrelse eller losmKornstorrelse,
+      sedKornstorrelse gjelder for kartlegging marint/i sjø - mens losmKornstorrelse
+      gjelder for kartlegging på land.'
+    keywords:
+    - LosmasseFlate
+    extents:
+      spatial:
+        bbox:
+        - 6.0
+        - 62.4
+        - 30.0
+        - 81.0
+        crs: http://www.opengis.net/def/crs/OGC/1.3/CRS84
+    providers:
+    - type: feature
+      name: PostgreSQL
+      data:
+        host: "<REPLACE_ME>"
+        port: "<REPLACE_ME>"
+        dbname: bunnsedimenter_dannelse_detaljert
+        user: "<REPLACE_ME>"
+        password: "<REPLACE_ME>"
+        search_path:
+        - public
+      id_field: objid
+      table: losmasseflate
+      geom_field: geometry
+      crs:
+      - http://www.opengis.net/def/crs/OGC/1.3/CRS84
+      - http://www.opengis.net/def/crs/EPSG/0/25832
+      - http://www.opengis.net/def/crs/EPSG/0/25833
+      - http://www.opengis.net/def/crs/EPSG/0/25835
+      - http://www.opengis.net/def/crs/EPSG/0/5972
+      - http://www.opengis.net/def/crs/EPSG/0/5973
+      - http://www.opengis.net/def/crs/EPSG/0/5975
+      - http://www.opengis.net/def/crs/EPSG/0/3857
+      - http://www.opengis.net/def/crs/EPSG/0/3575
+      - http://www.opengis.net/def/crs/EPSG/0/4326
+      - http://www.opengis.net/def/crs/EPSG/0/3035
+      - http://www.opengis.net/def/crs/EPSG/0/4258
+      - http://www.opengis.net/def/crs/EPSG/0/5942
+      storage_crs: http://www.opengis.net/def/crs/EPSG/0/4258
+  losmasse-grense:
+    type: collection
+    title: LosmasseGrense
+    description: Avgrensning av ulike typer løsmasser (jordarter)
+    keywords:
+    - LosmasseGrense
+    extents:
+      spatial:
+        bbox:
+        - 6.0
+        - 62.4
+        - 30.0
+        - 81.0
+        crs: http://www.opengis.net/def/crs/OGC/1.3/CRS84
+    providers:
+    - type: feature
+      name: PostgreSQL
+      data:
+        host: "<REPLACE_ME>"
+        port: "<REPLACE_ME>"
+        dbname: bunnsedimenter_dannelse_detaljert
+        user: "<REPLACE_ME>"
+        password: "<REPLACE_ME>"
+        search_path:
+        - public
+      id_field: objid
+      table: losmassegrense
+      geom_field: geometry
+      crs:
+      - http://www.opengis.net/def/crs/OGC/1.3/CRS84
+      - http://www.opengis.net/def/crs/EPSG/0/25832
+      - http://www.opengis.net/def/crs/EPSG/0/25833
+      - http://www.opengis.net/def/crs/EPSG/0/25835
+      - http://www.opengis.net/def/crs/EPSG/0/5972
+      - http://www.opengis.net/def/crs/EPSG/0/5973
+      - http://www.opengis.net/def/crs/EPSG/0/5975
+      - http://www.opengis.net/def/crs/EPSG/0/3857
+      - http://www.opengis.net/def/crs/EPSG/0/3575
+      - http://www.opengis.net/def/crs/EPSG/0/4326
+      - http://www.opengis.net/def/crs/EPSG/0/3035
+      - http://www.opengis.net/def/crs/EPSG/0/4258
+      - http://www.opengis.net/def/crs/EPSG/0/5942
+      storage_crs: http://www.opengis.net/def/crs/EPSG/0/4258

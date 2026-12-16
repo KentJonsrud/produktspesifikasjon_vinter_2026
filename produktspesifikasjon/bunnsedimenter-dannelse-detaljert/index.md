@@ -164,6 +164,10 @@ Datatemaet Bunnsedimenter (dannelse) er basert på kornstørrelsesdata, tolkning
 | Geonorge nedlastning | [Lenke](https://nedlasting.ngu.no/api/capabilities/8baa6e54-774e-4789-9e64-1c50f32098f4) | GEONORGE:DOWNLOAD | FGDB, GML, SOSI |  |
 | Atom Feed | [Lenke](https://nedlasting.ngu.no/api/atom/8baa6e54-774e-4789-9e64-1c50f32098f4) | W3C:AtomFeed | FGDB, GML, SOSI |  |
 | Marine bunnsedimenter WMS | [Lenke](https://geo.ngu.no/mapserver/MarinBunnsedimenterWMS/?request=getcapabilities&service=wms&version=1.3.0) | WMS-tjeneste | png |  |
+| GeoPackage: bunnsedimenter-dannelse-detaljert | [Lenke](https://raw.githubusercontent.com/KentJonsrud/produktspesifikasjon_vinter_2026/main/produktspesifikasjon/bunnsedimenter-dannelse-detaljert/bunnsedimenter-dannelse-detaljert/bunnsedimenter-dannelse-detaljert.gpkg) | Nedlasting | GPKG |  |
+| PostGIS-skript: bunnsedimenter-dannelse-detaljert.postgis | [Lenke](https://raw.githubusercontent.com/KentJonsrud/produktspesifikasjon_vinter_2026/main/produktspesifikasjon/bunnsedimenter-dannelse-detaljert/bunnsedimenter-dannelse-detaljert/bunnsedimenter-dannelse-detaljert.postgis.sql) | Nedlasting | SQL |  |
+| GML/XSD-skjema: bunnsedimenter-dannelse-detaljert | [Lenke](https://raw.githubusercontent.com/KentJonsrud/produktspesifikasjon_vinter_2026/main/produktspesifikasjon/bunnsedimenter-dannelse-detaljert/bunnsedimenter-dannelse-detaljert/schema/xsd/INPUT/bunnsedimenter-dannelse-detaljert.xsd) | Nedlasting | XSD |  |
+| JSON Schema: bunnsedimenter-dannelse-detaljert | [Lenke](https://raw.githubusercontent.com/KentJonsrud/produktspesifikasjon_vinter_2026/main/produktspesifikasjon/bunnsedimenter-dannelse-detaljert/bunnsedimenter-dannelse-detaljert/schema/jsonschema/INPUT/bunnsedimenterdannelsedetaljert/bunnsedimenter-dannelse-detaljert.json) | Nedlasting | JSON Schema |  |
 
 ## Metadata
 
